@@ -1,0 +1,94 @@
+
+@startuml
+
+title TestSelection Use Case - Sequence Diagram
+
+autonumber
+skinparam linetype ortho
+
+actor User
+
+participant TestSelectionView as View
+participant TestSelectionController as Controller
+participant TestSelectionInteractor as Interactor
+participant SupabaseCognitiveDataAccessObject as DAO
+participant TestSelectionPresenter as Presenter
+
+participant TestSelectionViewModel as TestSelectionVM
+participant MemoryTestViewModel as MemoryVM
+participant AttentionTestViewModel as AttentionVM
+
+participant LoggedinViewModel as LoggedinVM
+participant ViewManagerModel
+participant ViewManager
+
+participant MemoryTestView
+participant AttentionTestView
+participant LoggedInView
+
+== User selects a cognitive test ==
+
+User -> View : Select Memory or Attention
+View -> Controller : execute(username, testType)
+Controller -> Interactor : execute(inputData)
+
+Interactor -> DAO : hasUserDoneTest(username)
+DAO -> DAO : Query Supabase
+DAO --> Interactor : boolean result
+
+alt Test already completed today
+
+    Interactor -> Presenter : prepareFailView(errorMessage)
+    Presenter -> TestSelectionVM : Update error state
+    Presenter -> TestSelectionVM : notifyStateChanged()
+    TestSelectionVM -> View : Display error message
+
+else Test not yet completed
+
+    Interactor -> Presenter : prepareSuccessView(outputData)
+
+    alt MEMORY
+        Presenter -> MemoryVM : Update username
+        Presenter -> MemoryVM : notifyStateChanged()
+        Presenter -> ViewManagerModel : setState(Memory game state)
+
+    else ATTENTION
+        Presenter -> AttentionVM : Update username
+        Presenter -> AttentionVM : notifyStateChanged()
+        Presenter -> ViewManagerModel : setState(Attention game state)
+    end
+
+    Presenter -> TestSelectionVM : Reset state
+    Presenter -> TestSelectionVM : notifyStateChanged()
+
+    Presenter -> ViewManagerModel : notifyViewChanged()
+    ViewManagerModel -> ViewManager : Notify view change
+
+    alt MEMORY
+        ViewManager -> MemoryTestView : Display Memory Test View
+    else ATTENTION
+        ViewManager -> AttentionTestView : Display Attention Test View
+    end
+
+end
+
+== User returns to Logged In view ==
+
+User -> View : Click Back button
+View -> Controller : executeReturnHome(username)
+Controller -> Interactor : executeReturnHome(inputData)
+Interactor -> Presenter : prepareChangeToHomeView(outputData)
+
+Presenter -> LoggedinVM : Update username
+Presenter -> LoggedinVM : notifyStateChanged()
+
+Presenter -> TestSelectionVM : Reset state
+Presenter -> TestSelectionVM : notifyStateChanged()
+
+Presenter -> ViewManagerModel : setState(LoggedinViewModel.VIEW_NAME)
+Presenter -> ViewManagerModel : notifyViewChanged()
+
+ViewManagerModel -> ViewManager : Notify view change
+ViewManager -> LoggedInView : Display Logged In View
+
+@enduml
