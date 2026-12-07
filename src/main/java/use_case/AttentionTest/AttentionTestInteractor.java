@@ -21,7 +21,7 @@ public class AttentionTestInteractor implements AttentionTestInputBoundary{
 
     private static final long ROUND_INTERVAL = 1200;
     private static final long TARGET_DURATION = 1000;
-    private static final int TOTAL_ROUNDS = 30;
+    private static final int TOTAL_ROUNDS = 15;
 
     private int currentRound = 0;
     private int score = 0;

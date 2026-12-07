@@ -1,0 +1,177 @@
+
+@startuml
+
+title TestSelection Use Case - Class Diagram
+
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+hide empty members
+
+package "Frameworks and Drivers" {
+
+    class TestSelectionView {
+        - testSelectionViewModel: TestSelectionViewModel
+        - testSelectionController: TestSelectionController
+        - memoryTest: JButton
+        - attentionTest: JButton
+        - back: JButton
+        - testErrorField: JLabel
+
+        + TestSelectionView(testSelectionViewModel: TestSelectionViewModel)
+        + actionPerformed(evt: ActionEvent) : void
+        + stateChanged() : void
+        + setTestSelectionController(TestSelectionController: testSelectionController) : void
+    }
+
+    TestSelectionView ..|> ActionListener
+
+    class SupabaseCognitiveDataAccessObject
+    {
+        + hasUserDoneTest(username: String): boolean
+    }
+
+    SupabaseCognitiveDataAccessObject ..> CognitiveData : maps Supabase records to
+}
+
+' =========================
+' INTERFACE ADAPTERS
+' =========================
+
+package "Interface Adapter" {
+
+    interface TestSelectionViewModelListener {
+        + stateChanged(): void
+    }
+
+    TestSelectionView ..|> TestSelectionViewModelListener
+
+    class TestSelectionViewModel {
+        - listeners: List<TestSelectionViewModelListener>
+        - state: TestSelectionState
+        + {static} VIEW_NAME: String = "Test Selection"
+
+        + getState(): TestSelectionState
+        + setState(state: TestSelectionState): void
+        + addListener(listener: TestSelectionViewModelListener): void
+        + notifyStateChanged(): void
+    }
+
+    TestSelectionViewModel --> TestSelectionState
+    TestSelectionViewModel o--> TestSelectionViewModelListener : notifies
+    TestSelectionView --> TestSelectionViewModel
+
+    class TestSelectionState {
+        - username: String
+        - testError: String
+        + setUsername(username: String): void
+        + getTestError(): String
+        + setTestError(testError: String): void
+    }
+
+    class TestSelectionController {
+        - testSelectionInteractor: TestSelectionInputBoundary
+        + TestSelectionController(testSelectionInteractor: TestSelectionInputBoundary)
+        + execute(username: String, testType: String): void
+        + executeReturnHome(username: String): void
+    }
+    TestSelectionView --> TestSelectionController
+
+    class TestSelectionPresenter {
+        - testSelectionViewModel: TestSelectionViewModel
+        - memoryTestViewModel: MemoryTestViewModel
+        - attentionTestViewModel: AttentionTestViewModel
+        - viewManagerModel: ViewManagerModel
+        - loggedInViewModel: LoggedInViewModel
+        + TestSelectionPresenter(viewManagerModel: ViewManagerModel,
+        testSelectionViewModel: TestSelectionViewModel,
+        memoryTestViewModel: MemoryTestViewModel,
+        attentionTestViewModel: AttentionTestViewModel,
+        loggedInViewModel: LoggedInViewModel)
+        + prepareSuccessView(outputData: TestSelectionOutputData): void
+        + prepareFailView(errorMessage: String): void
+        + prepareChangeToHomeView(outputData: TestSelectionOutputData): void
+    }
+
+    class MemoryTestViewModel
+    class AttentionTestViewModel
+    class ViewManagerModel
+    class LoggedInViewModel
+
+    TestSelectionPresenter --> TestSelectionViewModel
+    TestSelectionPresenter --> MemoryTestViewModel
+    TestSelectionPresenter --> AttentionTestViewModel
+    TestSelectionPresenter --> ViewManagerModel
+    TestSelectionPresenter --> LoggedInViewModel
+}
+
+
+' =========================
+' APPLICATION BUSINESS RULES
+' =========================
+
+package "Application Business Rules" {
+
+    class TestSelectionOutputData {
+        - username: String
+        - testType: String
+        + TestSelectionOutputData(username: String, testType: String)
+        + TestSelectionOutputData(username: String)
+        + getTestTypeUserSelected(): String
+        + getUsername(): String
+    }
+
+    TestSelectionPresenter ..> TestSelectionOutputData : receives
+    TestSelectionInteractor ..> TestSelectionOutputData : creates
+
+    interface TestSelectionOutputBoundary {
+        + prepareSuccessView(outputData: TestSelectionOutputData): void
+        + prepareFailView(errorMessage: String): void
+        + prepareChangeToHomeView(outputData: TestSelectionOutputData): void
+    }
+
+    TestSelectionOutputBoundary ..> TestSelectionOutputData : receives
+    TestSelectionInteractor --> TestSelectionOutputBoundary
+    TestSelectionPresenter ..|> TestSelectionOutputBoundary
+
+    interface TestSelectionDataAccessInterface {
+        + hasUserDoneTest(username: String): boolean
+    }
+    SupabaseCognitiveDataAccessObject ..|> TestSelectionDataAccessInterface
+
+    class TestSelectionInputData {
+        - username: String
+        - testType: String
+        + TestSelectionInputData(username: String, testType: String)
+        + TestSelectionInputData(username: String)
+        + getUsername(): String
+        + getTestType(): String
+    }
+    TestSelectionInteractor ..> TestSelectionInputData : receives
+    TestSelectionController ..> TestSelectionInputData : creates
+
+
+    interface TestSelectionInputBoundary {
+        + execute(inputData: TestSelectionInputData): void
+        + executeReturnHome(inputData: TestSelectionInputData): void
+    }
+
+    TestSelectionInputBoundary ..> TestSelectionInputData
+    TestSelectionController --> TestSelectionInputBoundary
+
+    class TestSelectionInteractor {
+        - dataAccessInterface: TestSelectionDataAccessInterface
+        - testSelectionPresenter: TestSelectionOutputBoundary
+        + TestSelectionInteractor(testSelectionDataAccessInterface: TestSelectionDataAccessInterface,
+          testSelectionPresenter: TestSelectionOutputBoundary)
+        + execute(cognitiveDataInput: TestSelectionInputData): void
+        + executeReturnHome(cognitiveDataInput: TestSelectionInputData): void
+    }
+
+    TestSelectionInteractor ..|> TestSelectionInputBoundary
+    TestSelectionInteractor --> TestSelectionDataAccessInterface
+}
+
+
+@enduml

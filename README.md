@@ -139,26 +139,43 @@ Success Scenario:
 
 ### Use Case 10: Choose Between Memory and Attention Test
 Primary Actor: User
-Precondition: User exists and has logged in to their regular user type
-Trigger: User selects the type of attention test they will take
-Success Outcome: The selected test appears
+Precondition: User exists and has logged in to their regular user type and is viewing the main menu screen
+Trigger: User clicks on the button which states to do cognitive tests which is in the main menu
+Success Outcome: The system changes its user interface where the user can now choose what type of test they want to 
+take.
 Success Scenario:
-1. User is presented with "Memory" button or "Attention" Button and a prompt that says "Please select the type of cognitive test you would like to complete."
+1. User is presented with "Memory" button or "Attention" Button
 2. User clicks one of the two buttons
 3. System loads the selected type of test
+Extensions:
+    a. The user cannot do any test for the day since they already did one.
+    The system explains that they cannot do a test.
+    The button to do cognitive tests does not change the UI of the screen.
+
 
 ### Use Case 11: User Does Attention Test
 Primary Actor: User
-Precondition: User is logged in and has chosen to take the attention test 
-Trigger: User selects "Attention" as the type of test
-Success Outcome: 
+Precondition: User is logged in, User has not done a cognitive test for the day and has chosen to take 
+the attention test 
+Trigger: User selects "Attention" as the type of test they want to take
+Success Outcome: The system changes its user interface where the user will do the attention test
+Success Scenario:
+1. The user clicks on the do attention test button and does the attention test
+2. The system displays the user’s score after the test.
+3. The system records the attempt and score of the test
+
 
 
 ### Use Case 12: User Does Memory Test
 Primary Actor: User
-Precondition: User is logged in and has chosen to take the attention test
-Trigger: User selects "Attention" as the type of test
-Success Outcome:
+Precondition: User is logged in, User has not done a cognitive test for the day and has chosen to take the memory test
+Trigger: User selects "Memory" as the type of test they want to take
+Success Outcome: The system changes its user interface where the user will do the memory test
+Success Scenario:
+1. The user clicks on the do memory test button and does the memory test
+2. The system displays the user’s score after the test 
+3. The system records the attempt and score of the test
+
 
 ---
 ## Minimal Viable Product (MVP)
@@ -197,6 +214,8 @@ This api will be used as our remote database. It is a remote repository from whi
 ## Design Diagrams
 ### UML Class Diagram
 ![CSC207_UML_Diagram.jpg](../../Desktop/CSC207_UML_Diagram.jpg)
+For TestSelectionUseCase UML and Sequence Diagram (used in presentation as well) - located in UML Diagrams (PUML)
+
 ### Sequence Diagrams
 ---
 ## How to Run

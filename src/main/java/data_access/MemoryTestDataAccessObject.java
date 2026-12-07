@@ -9,11 +9,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 import use_case.MemoryTest.MemoryTestAccessInterface;
 
-public class MemoryTestDataAccessInterface implements MemoryTestAccessInterface {
+public class MemoryTestDataAccessObject implements MemoryTestAccessInterface {
 
     private final List<String> words;
 
-    public MemoryTestDataAccessInterface() {
+    public MemoryTestDataAccessObject() {
         try {
             InputStream input = getClass().getClassLoader().getResourceAsStream("memory_words.json");
 

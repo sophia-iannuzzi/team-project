@@ -25,6 +25,7 @@ import interface_adapter.Signup.SignupPresenter;
 import interface_adapter.Signup.SignupViewModel;
 import interface_adapter.add_mood.*;
 import interface_adapter.add_productivity.*;
+import interface_adapter.add_mood.MoodInputViewModel;
 import interface_adapter.add_mood.AddMoodPresenter;
 import interface_adapter.add_mood.AddMoodController;
 import interface_adapter.add_mood.MoodInputViewModel;
@@ -103,7 +104,7 @@ public class AppBuilder {
 
 
     // for memory test only
-    final MemoryTestDataAccessInterface memoryTestDataAccessObject = new MemoryTestDataAccessInterface();
+    final MemoryTestDataAccessObject memoryTestDataAccessObject = new MemoryTestDataAccessObject();
 
     private SignupView signupView;
     private SignupViewModel signupViewModel;

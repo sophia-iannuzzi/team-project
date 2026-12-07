@@ -4,7 +4,6 @@ import use_case.researcher_graph_stats.ResearcherGraphInputData;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class ResearcherDataFetchState {
