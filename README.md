@@ -190,20 +190,29 @@ Success Scenario:
 ## Entities
 CognitiveData
 Fields:
-   date : Date
+   date : LocalDate
    mood : String
-   cogTestType : String
-   cogResults : float
-   productivityRating : float
+   cogTest : Object[]
+   productivityRating : Double
 Methods:
    returnData : Dictionary
-               {date : [mood, (cogTest, cogResutls), productivityRating]}
+               {date : [mood, cogTest, productivityRating]}
 
-User
+User (Abstract)
 Fields:
    username : String
+   role : String
 Methods:
    getUsername : String
+   getRole : String
+
+RegularUser (extends User)
+Fields:
+   doneTest : Boolean
+Methods:
+   doneTest : void
+
+Researcher (extends User)
 
 ---
 ## API Usage
@@ -214,6 +223,7 @@ This api will be used as our remote database. It is a remote repository from whi
 ## Design Diagrams
 ### UML Class Diagram
 ![CSC207_UML_Diagram.jpg](../../Desktop/CSC207_UML_Diagram.jpg)
+![umlViewGraph.png](images/umlViewGraph.png)
 For TestSelectionUseCase UML and Sequence Diagram (used in presentation as well) - located in UML Diagrams (PUML)
 
 ### Sequence Diagrams
