@@ -66,4 +66,25 @@ Team Member Signatures:
 Kate Richardson
 Sophia Iannuzzi
 Thanika Haltrich
+Purnima Chhetri
 Zhaniya Mukhtarbek
+
+As a user,
+
+I want to do cognitive tests so that I can understand my peak productivity time, understand my
+Remembering, Thinking, Reasoning, Learning, Judgement, Decision-making, Attention skills.
+
+I want to be able to input user data; input my moods (days/time/week/month/year) and rating my productivity etc so that 
+I can track them
+
+As a researcher,
+
+I want to implement cognitive tests using an external API and not make it repetitive and time-consuming for the 
+user to attempt to do so that they can understand their skills
+
+I want to collect data from a user’s cognitive tests so that we can see trends and patterns, understand why and give 
+advice on how to improve.
+
+I want to create a user-friendly UI for the app (giving notifications, looking at test results, doing tests) so 
+that the user does not find it hard to use the app
+

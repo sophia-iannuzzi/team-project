@@ -108,6 +108,7 @@ The statistical analysis and graph is outputted correctly for the required varia
 2. User is presented with a screen saying "What day do you wish to log your mood for -- please enter date as day/month/year (e.g. 02/01/2000 for January 2nd, 2000)"
 3. User enters the date
 4. If there is an error in the format of the date, they wll be asked to try again
+5. The program checks if there is already a productivity rating for this date, if there is they are told and returned to the home screen
 5. Once they have successfully entered a valid date, the user will be presented with a question: "on a scale of 1 - 10, how productive did you feel on [date] where 10 is extremely productive, and 0 is not productive at all."
 6. If the number they give falls outside the range or is not a valid number, catch that and ask again.
 7. User is presented with a screen that says "you have successfully logged a [rating] productivity rating for [date]"
@@ -117,9 +118,10 @@ The statistical analysis and graph is outputted correctly for the required varia
 2. User is presented with a screen saying "What day do you wish to log your mood for -- please enter date as day/month/year (e.g. 02/01/2000 for January 2nd, 2000)"
 3. User enters the date
 4. If there is an error in the format of the date, they wll be asked to try again
+5. The program checks if they have already added a mood for that date, if they have they will be presented with a screen that tells them they have already logged a mood for this date and then are returned to the home screen
 5. Once they have successfully entered a valid date, the user will be presented with a question: "please select the mood that best describes how you felt on [date] from this list: {happy, sad, angry, anxious, calm, tired, excited}"
-5. If they enter a word that is not one of those then they will be asked to try again
-6. Otherwise, they are presented with the screen "you have successfully logged the mood [their mood] for [date]"
+5. The will press the button that best corresponds with their mood 
+6. Otherwise, they are presented with the screen "you have successfully logged the mood [mood] for [date]"
 7. They are returned to the home screen
 
 ### Use Case 9: See Graph
@@ -137,26 +139,43 @@ Success Scenario:
 
 ### Use Case 10: Choose Between Memory and Attention Test
 Primary Actor: User
-Precondition: User exists and has logged in to their regular user type
-Trigger: User selects the type of attention test they will take
-Success Outcome: The selected test appears
+Precondition: User exists and has logged in to their regular user type and is viewing the main menu screen
+Trigger: User clicks on the button which states to do cognitive tests which is in the main menu
+Success Outcome: The system changes its user interface where the user can now choose what type of test they want to 
+take.
 Success Scenario:
-1. User is presented with "Memory" button or "Attention" Button and a prompt that says "Please select the type of cognitive test you would like to complete."
+1. User is presented with "Memory" button or "Attention" Button
 2. User clicks one of the two buttons
 3. System loads the selected type of test
+Extensions:
+    a. The user cannot do any test for the day since they already did one.
+    The system explains that they cannot do a test.
+    The button to do cognitive tests does not change the UI of the screen.
+
 
 ### Use Case 11: User Does Attention Test
 Primary Actor: User
-Precondition: User is logged in and has chosen to take the attention test 
-Trigger: User selects "Attention" as the type of test
-Success Outcome: 
+Precondition: User is logged in, User has not done a cognitive test for the day and has chosen to take 
+the attention test 
+Trigger: User selects "Attention" as the type of test they want to take
+Success Outcome: The system changes its user interface where the user will do the attention test
+Success Scenario:
+1. The user clicks on the do attention test button and does the attention test
+2. The system displays the user’s score after the test.
+3. The system records the attempt and score of the test
+
 
 
 ### Use Case 12: User Does Memory Test
 Primary Actor: User
-Precondition: User is logged in and has chosen to take the attention test
-Trigger: User selects "Attention" as the type of test
-Success Outcome:
+Precondition: User is logged in, User has not done a cognitive test for the day and has chosen to take the memory test
+Trigger: User selects "Memory" as the type of test they want to take
+Success Outcome: The system changes its user interface where the user will do the memory test
+Success Scenario:
+1. The user clicks on the do memory test button and does the memory test
+2. The system displays the user’s score after the test 
+3. The system records the attempt and score of the test
+
 
 ---
 ## Minimal Viable Product (MVP)
@@ -205,6 +224,8 @@ This api will be used as our remote database. It is a remote repository from whi
 ### UML Class Diagram
 ![CSC207_UML_Diagram.jpg](../../Desktop/CSC207_UML_Diagram.jpg)
 ![umlViewGraph.png](images/umlViewGraph.png)
+For TestSelectionUseCase UML and Sequence Diagram (used in presentation as well) - located in UML Diagrams (PUML)
+
 ### Sequence Diagrams
 ---
 ## How to Run
