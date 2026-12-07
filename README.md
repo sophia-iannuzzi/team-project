@@ -171,10 +171,10 @@ Success Outcome:
 ## Entities
 CognitiveData
 Fields:
-   date : Date
+   date : LocalDate
    mood : String
    cogTest : Object[]
-   productivityRating : float
+   productivityRating : Double
 Methods:
    returnData : Dictionary
                {date : [mood, cogTest, productivityRating]}
@@ -182,8 +182,10 @@ Methods:
 User (Abstract)
 Fields:
    username : String
+   role : String
 Methods:
    getUsername : String
+   getRole : String
 
 RegularUser (extends User)
 Fields:
