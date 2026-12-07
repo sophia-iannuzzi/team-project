@@ -197,6 +197,7 @@ This api will be used as our remote database. It is a remote repository from whi
 ## Design Diagrams
 ### UML Class Diagram
 ![CSC207_UML_Diagram.jpg](../../Desktop/CSC207_UML_Diagram.jpg)
+
 ### Sequence Diagrams
 ---
 ## How to Run

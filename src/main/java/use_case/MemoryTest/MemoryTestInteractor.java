@@ -1,5 +1,5 @@
 package use_case.MemoryTest;
-import data_access.MemoryTestDataAccessInterface;
+import data_access.MemoryTestDataAccessObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 public class MemoryTestInteractor implements MemoryTestInputBoundary {
 
     private final MemoryTestOutputBoundary memoryTestPresenter;
-    private final MemoryTestDataAccessInterface userDataAccessObject;
+    private final MemoryTestAccessInterface userDataAccessObject;
     private final CognitiveTestDataAccessInterface cognitiveTestDataAccessInterface;
 
     private String username;
@@ -30,7 +30,7 @@ public class MemoryTestInteractor implements MemoryTestInputBoundary {
     private ScheduledFuture<?> countdownTask;
 
     public MemoryTestInteractor(MemoryTestOutputBoundary memoryTestPresenter,
-                                MemoryTestDataAccessInterface userDataAccessObject,
+                                MemoryTestAccessInterface userDataAccessObject,
                                 CognitiveTestDataAccessInterface cognitiveTestDataAccessInterface) {
         this.memoryTestPresenter = memoryTestPresenter;
         this.userDataAccessObject = userDataAccessObject;
