@@ -99,7 +99,7 @@ public class MoodInputView extends JPanel implements ActionListener, MoodInputVi
     public void stateChanged(){
         AddMoodState state = this.viewModel.getState();
 
-        this.dateError = new JLabel(state.getError());
+        this.dateError.setText(state.getError());
     }
 
     @Override
