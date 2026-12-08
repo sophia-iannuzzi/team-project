@@ -1,32 +1,14 @@
 package use_case.login;
 
+import data_access.InMemoryUserDataAccessObject;
 import entities.RegularUser;
 import entities.Researcher;
-import entities.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LoginInteractorTest {
-
-    /** In-memory fake DAO so the test never touches Supabase. */
-    private static class FakeDao implements LoginUserDataAccessInterface {
-        final Map<String, User> users = new HashMap<>();
-
-        @Override
-        public boolean existsByName(String username) {
-            return users.containsKey(username);
-        }
-
-        @Override
-        public User get(String username) {
-            return users.get(username);
-        }
-    }
 
     /** Records which presenter method the interactor called. */
     private static class SpyPresenter implements LoginOutputBoundary {
@@ -34,6 +16,7 @@ public class LoginInteractorTest {
         String error = null;
         int calls = 0;
         boolean switchedToSignup = false;
+        boolean switchedToData = false;
 
         @Override
         public void prepareSuccessView(LoginOutputData outputData) {
@@ -51,22 +34,25 @@ public class LoginInteractorTest {
         public void switchToSignupView() {
             switchedToSignup = true;
         }
+
+
     }
 
-    private FakeDao dao;
+    /** In-memory DAO so the test never touches Supabase. */
+    private InMemoryUserDataAccessObject dao;
     private SpyPresenter presenter;
     private LoginInteractor interactor;
 
     @BeforeEach
     void setUp() {
-        dao = new FakeDao();
+        dao = new InMemoryUserDataAccessObject();
         presenter = new SpyPresenter();
         interactor = new LoginInteractor(dao, presenter);
     }
 
     @Test
     void successRegularUser() {
-        dao.users.put("jonny", new RegularUser("jonny"));
+        dao.save(new RegularUser("jonny"));
 
         interactor.execute(new LoginInputData("jonny", false));
 
@@ -79,7 +65,7 @@ public class LoginInteractorTest {
 
     @Test
     void successResearcher() {
-        dao.users.put("dr_smith", new Researcher("dr_smith"));
+        dao.save(new Researcher("dr_smith"));
 
         interactor.execute(new LoginInputData("dr_smith", true));
 
@@ -91,7 +77,7 @@ public class LoginInteractorTest {
 
     @Test
     void roleComesFromStoredUserNotFromTheResearcherFlag() {
-        dao.users.put("jonny", new RegularUser("jonny"));
+        dao.save(new RegularUser("jonny"));
 
         interactor.execute(new LoginInputData("jonny", true));
 
@@ -100,7 +86,7 @@ public class LoginInteractorTest {
 
     @Test
     void usernameWithSurroundingWhitespaceIsTrimmed() {
-        dao.users.put("jonny", new RegularUser("jonny"));
+        dao.save(new RegularUser("jonny"));
 
         interactor.execute(new LoginInputData("  jonny  ", false));
 

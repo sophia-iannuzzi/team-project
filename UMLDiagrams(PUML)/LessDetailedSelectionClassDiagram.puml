@@ -1,0 +1,110 @@
+
+@startuml
+
+title TestSelection Use Case - Class Diagram
+
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+hide empty members
+
+package "Frameworks and Drivers" {
+
+    class TestSelectionView {
+    }
+
+    TestSelectionView ..|> ActionListener
+
+    class SupabaseCognitiveDataAccessObject
+    {
+    }
+
+    SupabaseCognitiveDataAccessObject ..> CognitiveData
+}
+
+' =========================
+' INTERFACE ADAPTERS
+' =========================
+
+package "Interface Adapter" {
+
+    interface TestSelectionViewModelListener {
+    }
+
+    TestSelectionView ..|> TestSelectionViewModelListener
+
+    class TestSelectionViewModel {
+    }
+
+    TestSelectionViewModel --> TestSelectionState
+    TestSelectionViewModel o--> TestSelectionViewModelListener : notifies
+    TestSelectionView --> TestSelectionViewModel
+
+    class TestSelectionState {
+    }
+
+    class TestSelectionController {
+    }
+    TestSelectionView --> TestSelectionController
+
+    class TestSelectionPresenter {
+    }
+
+    class MemoryTestViewModel
+    class AttentionTestViewModel
+    class ViewManagerModel
+    class LoggedInViewModel
+
+    TestSelectionPresenter --> TestSelectionViewModel
+    TestSelectionPresenter --> MemoryTestViewModel
+    TestSelectionPresenter --> AttentionTestViewModel
+    TestSelectionPresenter --> ViewManagerModel
+    TestSelectionPresenter --> LoggedInViewModel
+}
+
+
+' =========================
+' APPLICATION BUSINESS RULES
+' =========================
+
+package "Application Business Rules" {
+
+    class TestSelectionOutputData {
+    }
+
+    TestSelectionPresenter ..> TestSelectionOutputData : receives
+    TestSelectionInteractor ..> TestSelectionOutputData : creates
+
+    interface TestSelectionOutputBoundary {
+    }
+
+    TestSelectionOutputBoundary ..> TestSelectionOutputData : receives
+    TestSelectionInteractor --> TestSelectionOutputBoundary
+    TestSelectionPresenter ..|> TestSelectionOutputBoundary
+
+    interface TestSelectionDataAccessInterface {
+    }
+    SupabaseCognitiveDataAccessObject ..|> TestSelectionDataAccessInterface
+
+    class TestSelectionInputData {
+    }
+    TestSelectionInteractor ..> TestSelectionInputData : receives
+    TestSelectionController ..> TestSelectionInputData : creates
+
+
+    interface TestSelectionInputBoundary {
+    }
+
+    TestSelectionInputBoundary ..> TestSelectionInputData
+    TestSelectionController --> TestSelectionInputBoundary
+
+    class TestSelectionInteractor {
+    }
+
+    TestSelectionInteractor ..|> TestSelectionInputBoundary
+    TestSelectionInteractor --> TestSelectionDataAccessInterface
+}
+
+
+@enduml

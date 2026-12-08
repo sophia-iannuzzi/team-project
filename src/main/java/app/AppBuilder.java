@@ -1,6 +1,7 @@
 package app;
 
 import java.awt.CardLayout;
+import java.text.ParseException;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -14,7 +15,7 @@ import data_access.SupabaseCognitiveDataAccessObject;
 import data_access.SupabaseUserDataAccessObject;
 import interface_adapter.Loggedin.LoggedInPresenter;
 import interface_adapter.Loggedin.LoggedinViewModel;
-import interface_adapter.Loggedin.get_dataController;
+import interface_adapter.Loggedin.LoggedInController;
 import interface_adapter.Login.LoginController;
 import interface_adapter.Login.LoginPresenter;
 import interface_adapter.Login.LoginViewModel;
@@ -24,6 +25,7 @@ import interface_adapter.Signup.SignupPresenter;
 import interface_adapter.Signup.SignupViewModel;
 import interface_adapter.add_mood.*;
 import interface_adapter.add_productivity.*;
+import interface_adapter.add_mood.MoodInputViewModel;
 import interface_adapter.add_mood.AddMoodPresenter;
 import interface_adapter.add_mood.AddMoodController;
 import interface_adapter.add_mood.MoodInputViewModel;
@@ -33,6 +35,12 @@ import interface_adapter.TestSelection.TestSelectionPresenter;
 import interface_adapter.TestSelection.TestSelectionViewModel;
 import interface_adapter.add_productivity.AddProductivityPresenter;
 import interface_adapter.add_productivity.ProductivityInputViewModel;
+import interface_adapter.researcher_data_fetch.ResearcherDataFetchController;
+import interface_adapter.researcher_data_fetch.ResearcherDataFetchPresenter;
+import interface_adapter.researcher_data_fetch.ResearcherDataFetchViewModel;
+import interface_adapter.researcher_graph_stats.ResearcherGraphController;
+import interface_adapter.researcher_graph_stats.ResearcherGraphPresenter;
+import interface_adapter.researcher_graph_stats.ResearcherGraphViewModel;
 import use_case.AttentionTest.AttentionTestInputBoundary;
 import use_case.AttentionTest.AttentionTestInteractor;
 import use_case.AttentionTest.AttentionTestOutputBoundary;
@@ -47,13 +55,18 @@ import interface_adapter.add_productivity.*;
 import interface_adapter.view_graph.ViewGraphController;
 import interface_adapter.view_graph.ViewGraphPresenter;
 import interface_adapter.view_graph.ViewGraphViewModel;
+import use_case.researcher_graph_stats.ResearcherGraphInteractor;
+import use_case.researcher_graph_stats.ResearcherGraphOutputBoundary;
+import use_case.resercher_data_fetch.ResearcherDataFetchInteractor;
+import use_case.resercher_data_fetch.ResearcherDataFetchOutputBoundary;
+import use_case.resercher_data_fetch.ResearcherDataFetchOutputData;
 import use_case.view_graph.ViewGraphInputBoundry;
 import use_case.view_graph.ViewGraphInteractor;
 import use_case.view_graph.ViewGraphOutputBoundry;
 import use_case.view_graph.ViewGraphOutputData;
-import use_case.get_data.get_dataInputBoundary;
-import use_case.get_data.get_dataInteractor;
-import use_case.get_data.get_dataOutputBoundary;
+import use_case.logged_in.LoggedInInputBoundary;
+import use_case.logged_in.LoggedInInteractor;
+import use_case.logged_in.LoggedInOutputBoundary;
 import use_case.login.LoginInputBoundary;
 import use_case.login.LoginInteractor;
 import use_case.login.LoginOutputBoundary;
@@ -66,12 +79,15 @@ import view.LoggedinView;
 import view.LoginView;
 import view.SignupView;
 import view.*;
+import view.researcher.ResearcherDataFetchView;
+import view.researcher.ResearcherGraphAttentionView;
+import view.researcher.ResearcherGraphMemoryView;
+import view.researcher.ResearcherGraphMoodView;
 
 /**
  * Builds the application: views, view models, use cases and data access.
  */
 public class AppBuilder {
-    // TODO nika here, i had an idea that we can intentionally make big fonts to make our porgram more accessible. do this if we have enough time?
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();
 
@@ -84,8 +100,10 @@ public class AppBuilder {
     private final SupabaseCognitiveDataAccessObject cognitiveDataAccessObject =
             new SupabaseCognitiveDataAccessObject();
 
+
+
     // for memory test only
-    final MemoryTestDataAccessInterface memoryTestDataAccessObject = new MemoryTestDataAccessInterface();
+    final MemoryTestDataAccessObject memoryTestDataAccessObject = new MemoryTestDataAccessObject();
 
     private SignupView signupView;
     private SignupViewModel signupViewModel;
@@ -114,6 +132,19 @@ public class AppBuilder {
     private AnsweringView answeringView;
     private MemoryTestResultsView memoryTestResultsView;
     private AttentionTestResultsView attentionTestResultsView;
+
+    //researcher dataFetch
+    private ResearcherDataFetchViewModel dataFetchViewModel = new ResearcherDataFetchViewModel();
+    private ResearcherDataFetchView dataFetchView;
+    private ResearcherDataFetchController dataFetchController;
+
+    //researcher graphs
+    private ResearcherGraphViewModel graphViewModel = new ResearcherGraphViewModel();
+    private ResearcherGraphAttentionView attentionView;
+    private ResearcherGraphMemoryView memoryView;
+    private ResearcherGraphMoodView moodView;
+    private ResearcherGraphController graphController;
+    private GraphGenerator generator = new GraphGenerator();
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -170,17 +201,17 @@ public class AppBuilder {
 
     public AppBuilder addLoginUseCase() {
         final LoginOutputBoundary presenter =
-                new LoginPresenter(viewManagerModel, loginViewModel, loggedinViewModel);
+                new LoginPresenter(viewManagerModel, loginViewModel, loggedinViewModel, dataFetchViewModel);
         final LoginInputBoundary interactor = new LoginInteractor(userDataAccessObject, presenter);
         loginView.setLoginController(new LoginController(interactor));
         return this;
     }
 
-    public AppBuilder addGetDataUseCase() {
-        final get_dataOutputBoundary presenter = new LoggedInPresenter(viewManagerModel, loggedinViewModel,
+    public AppBuilder addLoggedInUseCase() {
+        final LoggedInOutputBoundary presenter = new LoggedInPresenter(viewManagerModel, loggedinViewModel,
                 moodInputViewModel, productivityInputViewModel, testSelectionViewModel, viewGraphViewModel);
-        final get_dataInputBoundary interactor = new get_dataInteractor(cognitiveDataAccessObject, presenter);
-        loggedinView.setGetDataController(new get_dataController(interactor));
+        final LoggedInInputBoundary interactor = new LoggedInInteractor(presenter);
+        loggedinView.setLoggedInController(new LoggedInController(interactor));
         return this;
     }
 
@@ -289,6 +320,66 @@ public class AppBuilder {
         attentionTestResultsView.setAttentionTestController(attentionTestController);
         return this;
     }
+
+    public AppBuilder addDataFetchUseCase() {
+        final ResearcherDataFetchOutputBoundary outputBoundary = new ResearcherDataFetchPresenter(dataFetchViewModel, viewManagerModel);
+        final ResearcherDataFetchInteractor interactor = new ResearcherDataFetchInteractor(cognitiveDataAccessObject, outputBoundary);
+        dataFetchController = new ResearcherDataFetchController(interactor);
+        return this;
+    }
+
+    public AppBuilder addGraphUseCase() {
+        final ResearcherGraphOutputBoundary outputBoundary = new ResearcherGraphPresenter(graphViewModel, viewManagerModel, dataFetchViewModel);
+        final ResearcherGraphInteractor interactor = new ResearcherGraphInteractor(cognitiveDataAccessObject, outputBoundary);
+        graphController = new ResearcherGraphController(interactor);
+        return this;
+    }
+
+    public AppBuilder addDataFetchView() {
+        dataFetchView = new ResearcherDataFetchView(dataFetchViewModel,dataFetchController);
+        cardPanel.add(dataFetchView, ResearcherDataFetchViewModel.VIEW_NAME);
+        return this;
+    }
+
+    public AppBuilder addMoodView(){
+        moodView = new ResearcherGraphMoodView(graphViewModel,graphController, generator, dataFetchViewModel);
+        cardPanel.add(moodView, ResearcherGraphViewModel.MOOD_NAME);
+        return this;
+    }
+
+    public AppBuilder addMemoryView(){
+        memoryView = new ResearcherGraphMemoryView(graphViewModel,graphController, generator, dataFetchViewModel);
+        cardPanel.add(memoryView, ResearcherGraphViewModel.MEMORY_NAME);
+        return this;
+    }
+
+    public AppBuilder addAttentionView(){
+        attentionView = new ResearcherGraphAttentionView(graphViewModel,graphController, generator, dataFetchViewModel);
+        cardPanel.add(attentionView, ResearcherGraphViewModel.ATTENTION_NAME);
+        return this;
+    }
+
+    public AppBuilder addGraphNavigation(){
+        dataFetchView.setGraphNavigation(()->{
+            String testType = dataFetchViewModel.getState().getTestType();
+            dataFetchController.switchToGraphView(testType);
+        });
+        return this;
+    }
+
+    public AppBuilder addBackNavigationAtt(){
+        Runnable backNavigation = ()->{
+            viewManagerModel.setState(ResearcherDataFetchViewModel.VIEW_NAME);
+            viewManagerModel.notifyViewChanged();
+        };
+        attentionView.setGraphNavigation(backNavigation);
+        moodView.setGraphNavigation(backNavigation);
+        memoryView.setGraphNavigation(backNavigation);
+        return this;
+    }
+
+
+
     /**
      * Builds the application window, starting on the signup view.
      * @return the application window

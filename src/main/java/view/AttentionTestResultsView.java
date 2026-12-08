@@ -80,7 +80,7 @@ public class AttentionTestResultsView extends JPanel implements ActionListener, 
         AttentionTestState state = attentionTestViewModel.getState();
 
         scoreLabel.setText(
-                "Score: " + state.getScore() + " / 30"
+                "Score: " + state.getScore() + " / 15"
         );
 
         wrongTargetLabel.setText("Wrong: " + state.getFalseTargets());

@@ -9,6 +9,11 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -26,10 +31,12 @@ public class ResearcherDataFetchView extends JPanel implements ResearcherDataFet
 
     private final JTextField txtFin = new JTextField(20);
     private final JLabel lfin = new JLabel("End date:");
+    private final JLabel dateFormatHint =
+            new JLabel("Enter dates in the format yyyy-mm-dd (e.g. 2026-12-06)", SwingConstants.CENTER);
     private final JButton nextMem = new JButton("Next");
 
-    Date startDate;
-    Date endDate;
+    LocalDate startDate;
+    LocalDate endDate;
     String testType;
 
     private final DefaultTableModel model =new DefaultTableModel(new String[]{"Date", "Mood", "Test Type",
@@ -39,7 +46,7 @@ public class ResearcherDataFetchView extends JPanel implements ResearcherDataFet
 
     JComboBox<String> dropMenu = new JComboBox<>(new String[]{"Test type", "Attention", "Memory", "All"});
 
-    public ResearcherDataFetchView(ResearcherDataFetchViewModel dataFetchViewModel, ResearcherDataFetchController controller) throws ParseException {
+    public ResearcherDataFetchView(ResearcherDataFetchViewModel dataFetchViewModel, ResearcherDataFetchController controller){
         this.dataFetchViewModel = dataFetchViewModel;
         this.dataFetchViewModel.addListener(this);
         this.controller = controller;
@@ -65,42 +72,48 @@ public class ResearcherDataFetchView extends JPanel implements ResearcherDataFet
         BasicComboBoxRenderer renderer = new BasicComboBoxRenderer();
         renderer.setPreferredSize(new Dimension(200,30));
         dropMenu.setRenderer(renderer);
-        add(dateF, BorderLayout.NORTH);
-        add(btn, BorderLayout.CENTER);
+        JPanel dateSection = new JPanel(new BorderLayout());
+        dateSection.add(dateFormatHint, BorderLayout.NORTH);
+        dateSection.add(dateF, BorderLayout.CENTER);
 
-        JPanel n = new JPanel(new BorderLayout());
+        JPanel top = new JPanel(new BorderLayout());
+        top.add(dateSection, BorderLayout.NORTH);
+        top.add(rsr, BorderLayout.CENTER);
+
+
         nextMem.setSize(70,50);
-        n.add(pane,BorderLayout.NORTH);
-        n.add(nextMem, BorderLayout.SOUTH);
-        add(n, BorderLayout.SOUTH);
+        add(top,BorderLayout.NORTH);
+        add(nextMem, BorderLayout.SOUTH);
+        add(pane, BorderLayout.CENTER);
 
         pane.setVisible(false);
 
         dataFetch.addActionListener(e -> {
 
-            SimpleDateFormat format =
-                    new SimpleDateFormat("yyyy-MM-dd");
+            DateTimeFormatter format =
+                    DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 
-            format.setLenient(false);
 
             try {
-                startDate = format.parse(txtStr.getText().trim());
-                endDate = format.parse(txtFin.getText().trim());
-
-                if (startDate.after(endDate)) {
-                    JOptionPane.showMessageDialog(
-                            this, "Invalid date range");
-                    return;
-                }
-
-                testType = Objects.requireNonNull(dropMenu.getSelectedItem()).toString();
-
-                controller.fetchAll(startDate, endDate,testType);
-
-            } catch (ParseException ex) {
+                startDate = LocalDate.parse(txtStr.getText().trim(), format);
+                endDate = LocalDate.parse(txtFin.getText().trim(), format);
+            } catch(DateTimeParseException ex){
                 JOptionPane.showMessageDialog(
-                        this, "Please enter dates in yyyy-MM-dd format");
+                        this, "Invalid date format");
+                return;
+
             }
+
+            if (startDate.isAfter(endDate)) {
+                JOptionPane.showMessageDialog(
+                        this, "Invalid date range. Please enter yyyy-mm-dd.");
+                return;
+            }
+
+            testType = Objects.requireNonNull(dropMenu.getSelectedItem()).toString();
+
+            this.controller.fetchAll(startDate, endDate,testType);
+
         });;
 
     }
@@ -110,10 +123,10 @@ public class ResearcherDataFetchView extends JPanel implements ResearcherDataFet
      */
     public void updateTable(List<CognitiveDataTable> records){
         model.setRowCount(0);
-        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("uuuu-MM-dd");
         for(CognitiveDataTable record: records){
             Object[] row = {
-                    format.format(record.getDate()),
+                    record.getDate().format(format),
                     record.getMood(),
                     record.getTestType(),
                     record.getScore(),
@@ -134,13 +147,13 @@ public class ResearcherDataFetchView extends JPanel implements ResearcherDataFet
         state.setStart(startDate);
         state.setFinish(endDate);
         state.setTestType(testType);
-        if(testType.equals("Memory")){
+        if("Memory".equals(testType)){
             state.setType(ResearcherGraphInputData.GraphType.MEMORY);
         }
-        else if(testType.equals("Attention")){
+        else if("Attention".equals(testType)){
             state.setType(ResearcherGraphInputData.GraphType.ATTENTION);
         }
-        else if(testType.equals("All")){
+        else if("All".equals(testType)){
             state.setType(ResearcherGraphInputData.GraphType.MOOD);
         }
 

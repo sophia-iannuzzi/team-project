@@ -21,7 +21,7 @@ public class AttentionTestInteractor implements AttentionTestInputBoundary{
 
     private static final long ROUND_INTERVAL = 1200;
     private static final long TARGET_DURATION = 1000;
-    private static final int TOTAL_ROUNDS = 30;
+    private static final int TOTAL_ROUNDS = 15;
 
     private int currentRound = 0;
     private int score = 0;
@@ -220,7 +220,10 @@ public class AttentionTestInteractor implements AttentionTestInputBoundary{
 
         AttentionTestOutputData outputData = createOutputData();
 
-        this.cognitiveTestDataAccessInterface.saveUserAttemptTest(username, true, "ATTENTION", score);
+        double percentage = (double) score / TOTAL_ROUNDS * 100;
+
+        this.cognitiveTestDataAccessInterface.saveUserAttemptTest(username, true, "ATTENTION",
+                percentage);
         this.attentionTestPresenter.prepareSuccessView(outputData);
     }
 
