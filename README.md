@@ -72,12 +72,7 @@ as a researcher, I would like to be able to access data from individuals to do a
 3. if the input in incomplete, the system alerts the user
 4. if saving is successful, the system outputs "Saving complete!"
 
-### Use Case 4: GetData
-1. the user chooses the dates they want to see their data
-2. if there is no data on one (or more) dates the user selected, the sytem alerts the user
-3. if all dates are valid, the data for those dates are shown.
-
-### Use Case 5: Accessing data
+### Use Case 4: Accessing data
 Primary actor: Researcher sending a request
 Preconditions:
 There should be enough data from normal users
@@ -91,7 +86,7 @@ The program outputs buttons to access further analysis
 Extensions:
 The reason why the error occurred is outputted
 
-### Use Case 6: Outputting memory, attention, mood to productivity statistical results
+### Use Case 5: Outputting memory, attention, mood to productivity statistical results
 Primary actor: Researcher presses the button for the desired variable
 Preconditions:
 Researcher fetched the data
@@ -103,7 +98,7 @@ The researcher presses the button for the required analysis
 The correct data is processed
 The statistical analysis and graph is outputted correctly for the required variable
 
-### Use Case 7: UserAddsProductivity
+### Use Case 6: UserAddsProductivity
 1. User clicks on the "Add Mood" button on app
 2. User is presented with a screen saying "What day do you wish to log your mood for -- please enter date as day/month/year (e.g. 02/01/2000 for January 2nd, 2000)"
 3. User enters the date
@@ -113,7 +108,7 @@ The statistical analysis and graph is outputted correctly for the required varia
 6. If the number they give falls outside the range or is not a valid number, catch that and ask again.
 7. User is presented with a screen that says "you have successfully logged a [rating] productivity rating for [date]"
 
-### Use Case 8: UserAddsMood
+### Use Case 7: UserAddsMood
 1. User clicks on the "Add Mood" button on app
 2. User is presented with a screen saying "What day do you wish to log your mood for -- please enter date as day/month/year (e.g. 02/01/2000 for January 2nd, 2000)"
 3. User enters the date
@@ -124,7 +119,7 @@ The statistical analysis and graph is outputted correctly for the required varia
 6. Otherwise, they are presented with the screen "you have successfully logged the mood [mood] for [date]"
 7. They are returned to the home screen
 
-### Use Case 9: See Graph
+### Use Case 8: See Graph
 Primary Actor: User
 Precondition: User exists and has a username
 Trigger: User selects which type of graph to view (i.e. Productivity vs mood or scores)
@@ -137,7 +132,7 @@ Success Scenario:
 3. System makes graph model
 4. Graph is shown to user
 
-### Use Case 10: Choose Between Memory and Attention Test
+### Use Case 9: Choose Between Memory and Attention Test
 Primary Actor: User
 Precondition: User exists and has logged in to their regular user type
 Trigger: User selects the type of attention test they will take
@@ -147,14 +142,14 @@ Success Scenario:
 2. User clicks one of the two buttons
 3. System loads the selected type of test
 
-### Use Case 11: User Does Attention Test
+### Use Case 10: User Does Attention Test
 Primary Actor: User
 Precondition: User is logged in and has chosen to take the attention test 
 Trigger: User selects "Attention" as the type of test
 Success Outcome: 
 
 
-### Use Case 12: User Does Memory Test
+### Use Case 11: User Does Memory Test
 Primary Actor: User
 Precondition: User is logged in and has chosen to take the attention test
 Trigger: User selects "Attention" as the type of test
@@ -164,11 +159,11 @@ Success Outcome:
 ## Minimal Viable Product (MVP)
 | Team Member | MVP Use Case |
 |-------------|--------------|
-| Kate Richardson | Use cases 7 and 8 |
-| Sophia Iannuzzi | Use Case 9 |
-| Thanika Haltrich | Use Cases 1 - 4 |
-| Zhaniya Mukhtarbek | Use Cases 5 and 6|
-| Purnima Chhetri | Use Cases 10 - 12|
+| Kate Richardson | Use Cases 6 and 7 |
+| Sophia Iannuzzi | Use Case 8 |
+| Thanika Haltrich | Use Cases 1 - 3 |
+| Zhaniya Mukhtarbek | Use Cases 4 and 5 |
+| Purnima Chhetri | Use Cases 9 - 11 |
 ---
 ## Entities
 CognitiveData
@@ -191,8 +186,11 @@ Methods:
 ---
 ## API Usage
 **API Name:** Supabase \
-**Documentation:** [Link] \
-This api will be used as our remote database. It is a remote repository from which we can add, modify and generally access data. This is helpful for our project as it lets us share data between users.
+**Documentation:** https://supabase.com/docs/guides/api \
+Supabase is our remote Postgres database. Every user's account and daily data is stored there,
+which lets researchers see data from all users and lets a user see their own history on any machine.
+We call its auto-generated REST API directly over HTTPS. Each request sends the project's
+publishable key in the `apikey` header.
 ---
 ## Design Diagrams
 ### UML Class Diagram
@@ -201,8 +199,5 @@ This api will be used as our remote database. It is a remote repository from whi
 ---
 ## How to Run
 The program should open to a log in page. This is where the user is asked to input their username and select if they are a researcher. Then they may press "enter". 
-From here, if the username already exists, the user is logged in to their account, otherwise a new account is created. \
+From here, if the username already exists, the user is logged in to their account, otherwise a new account is created. After logging in, if the user is a researcher they can view data that is stored (it would be graphs of input from regular users). If the user is a regular user, they can choose to take a cognitive test (either attention or memory test), input their mood, or input their productivity.
 
----
-## Notes
-[Any additional project information.]
