@@ -217,6 +217,7 @@ Supabase is our remote Postgres database. Every user's account and daily data is
 which lets researchers see data from all users and lets a user see their own history on any machine.
 We call its auto-generated REST API directly over HTTPS. Each request sends the project's
 publishable key in the `apikey` header.
+
 ---
 ## Design Diagrams
 ### UML Class Diagram
