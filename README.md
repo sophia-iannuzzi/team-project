@@ -223,6 +223,8 @@ publishable key in the `apikey` header.
 ### UML Class Diagram
 ![CSC207_UML_Diagram.jpg](../../Desktop/CSC207_UML_Diagram.jpg)
 ![umlViewGraph.png](images/umlViewGraph.png)
+![DataFetchUML.png](images/DataFetchUML.png)
+![GraphGenerator.png](images/GraphGeneratorUML.png)
 For TestSelectionUseCase UML and Sequence Diagram (used in presentation as well) - located in UML Diagrams (PUML)
 
 ### Sequence Diagrams
